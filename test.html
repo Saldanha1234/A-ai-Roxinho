@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardápio Estruturado</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f0f0f0;
+            overflow-x: hidden; /* Evita rolagem horizontal indesejada */
+        }
+
+        /* Container principal para simular a tela do celular */
+        .mobile-container {
+            max-width: 2000px; /* Largura máxima para simular um celular */
+            margin: 0 auto;
+            background-color: #fff;
+            border-radius: 20px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden; /* Para que os cantos arredondados funcionem */
+            min-height: 80vh; /* Altura mínima para mostrar a rolagem */
+            position: relative;
+        }
+
+        /* Header (cabeçalho) */
+        .header {
+            background-color: #8A2BE2; /* Roxo similar ao iFood */
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header .search-bar {
+            flex-grow: 1;
+            margin: 0 10px;
+            position: relative;
+        }
+
+        .header .search-bar input {
+            width: 100%;
+            padding: 8px 10px 8px 35px; /* Padding para o ícone de busca */
+            border: none;
+            border-radius: 20px;
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            outline: none;
+        }
+
+        .header .search-bar input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .header .search-bar .fa-search {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .header .icons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .header .icons i {
+            font-size: 1.2em;
+        }
+
+        /* Seção do restaurante */
+        .store-info {
+            background-color: #f7f7f7;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .store-info .store-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .store-info .store-header .avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: #ccc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+            color: #666;
+            overflow: hidden; /* Para a imagem se ajustar */
+        }
+        .store-info .store-header .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .store-info .store-details h2 {
+            margin: 0;
+            font-size: 1.3em;
+            color: #333;
+        }
+
+        .store-info .store-details .rating {
+            font-size: 0.9em;
+            color: #555;
+            margin-top: 5px;
+        }
+        .store-info .store-details .rating i {
+            color: #FFD700; /* Estrela dourada */
+        }
+
+        .store-info .delivery-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85em;
+            color: #777;
+            margin-top: 10px;
+        }
+
+        /* Conteúdo principal (categorias e produtos) */
+        .main-content {
+            padding-bottom: 80px; /* Espaço para o botão flutuante */
+        }
+
+        .category-section {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .category-section h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            color: #333;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: 1fr; /* Um produto por linha no estilo lista */
+            gap: 15px;
+        }
+
+        .product-card {
+            display: flex;
+            align-items: center;
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .product-card .product-image {
+            width: 100px;
+            height: 100px;
+            flex-shrink: 0;
+            background-color: #eee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-radius: 0 10px 10px 0; /* Borda arredondada apenas na direita */
+        }
+        .product-card .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-card .product-details {
+            flex-grow: 1;
+            padding: 10px 15px;
+        }
+
+        .product-card .product-details h4 {
+            margin: 0 0 5px 0;
+            font-size: 1em;
+            color: #333;
+        }
+
+        .product-card .product-details p {
+            margin: 0;
+            font-size: 0.8em;
+            color: #777;
+            line-height: 1.3;
+        }
+
+        .product-card .product-details .price {
+            margin-top: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            color: #333;
+            display: flex;
+            align-items: baseline;
+            gap: 5px;
+        }
+
+        .product-card .product-details .price .old-price {
+            font-size: 0.8em;
+            color: #999;
+            text-decoration: line-through;
+            font-weight: normal;
+        }
+
+        .product-card .product-details .price .discount {
+            font-size: 0.75em;
+            color: #4CAF50; /* Verde para desconto */
+            font-weight: normal;
+        }
+
+        /* Botão flutuante do carrinho */
+        .floating-cart-button {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: #FF9900; /* Laranja iFood */
+            color: white;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: transform 0.2s;
+            z-index: 100;
+        }
+
+        .floating-cart-button:hover {
+            transform: scale(1.05);
+        }
+
+        /* Estilo para a seção "Mais Pedido" */
+        .highlight-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); /* 2 ou 3 por linha */
+            gap: 15px;
+            padding: 15px;
+        }
+
+        .highlight-card {
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            text-align: center;
+            padding-bottom: 10px;
+            position: relative;
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+
+        .highlight-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .highlight-card .badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background-color: #E74C3C; /* Vermelho para "Mais pedido" */
+            color: white;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 0.7em;
+            font-weight: bold;
+        }
+
+        .highlight-card .highlight-image {
+            width: 100%;
+            height: 120px;
+            background-color: #eee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        .highlight-card .highlight-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .highlight-card h4 {
+            margin: 0 10px 5px 10px;
+            font-size: 0.9em;
+            color: #333;
+            height: 3em; /* Para manter a altura consistente */
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .highlight-card .price {
+            font-size: 1em;
+            font-weight: bold;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .highlight-card .price .old-price {
+            font-size: 0.8em;
+            color: #999;
+            text-decoration: line-through;
+            font-weight: normal;
+        }
+
+        .highlight-card .price .discount {
+            font-size: 0.75em;
+            color: #4CAF50;
+            font-weight: normal;
+        }
+
+        /* Responsividade para telas menores (se for executado em desktop) */
+        @media (max-width: 600px) {
+            .mobile-container {
+                margin: 0;
+                border-radius: 0;
+                box-shadow: none;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-container">
+        <div class="header">
+            <i class="fas fa-chevron-left"></i>
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Buscar na loja..." />
+            </div>
+            <div class="icons">
+                <i class="fas fa-map-marker-alt"></i>
+                <i class="fas fa-heart"></i>
+                <i class="fas fa-comment"></i>
+            </div>
+        </div>
+
+        <div class="store-info">
+            <div class="store-header">
+                <div class="avatar">
+                    <img src="https://v" alt="Avatar da Loja">
+                </div>
+                <div class="store-details">
+                    <h2>Açai Roxinho</h2>
+                    <div class="rating">
+                        <i class="fas fa-star"></i> 4.7 (218 avaliações) • 0.9 km
+                    </div>
+                </div>
+            </div>
+            <div class="delivery-details">
+                <span>Min. R$ 15,00</span>
+                <span>Entrega: Hoje, 23-33 min • Grátis</span>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="category-section">
+                <h3>Destaques</h3>
+                <div class="highlight-grid">
+                    <div class="highlight-card">
+                        <div class="badge">Mais pedido</div>
+                        <div class="highlight-image">
+                            <img src="https://via.placeholder.com/150x120" alt="Produto 1">
+                        </div>
+                        <h4>Produto Exemplo Destaque 1</h4>
+                        <div class="price">
+                            R$ 39,90
+                            <span class="old-price">R$ 49,90</span>
+                            <span class="discount">-20%</span>
+                        </div>
+                    </div>
+                    <div class="highlight-card">
+                        <div class="highlight-image">
+                            <img src="https://via.placeholder.com/150x120" alt="Produto 2">
+                        </div>
+                        <h4>Produto Exemplo Destaque 2</h4>
+                        <div class="price">
+                            R$ 37,90
+                        </div>
+                    </div>
+                    <div class="highlight-card">
+                        <div class="highlight-image">
+                            <img src="https://via.placeholder.com/150x120" alt="Produto 3">
+                        </div>
+                        <h4>Produto Exemplo Destaque 3</h4>
+                        <div class="price">
+                            R$ 33,90
+                        </div>
+                    </div>
+                    </div>
+            </div>
+
+            <div class="category-section">
+                <h3>Monte Seu Pedido</h3>
+                <div class="product-grid">
+                    <div class="product-card">
+                        <div class="product-details">
+                            <h4>Açaí Simples 300ml</h4>
+                            <p>Açaí puro e cremoso para você montar do seu jeito.</p>
+                            <div class="price">R$ 22,90</div>
+                        </div>
+                        <div class="product-image">
+                            <img src="https://via.placeholder.com/100" alt="Açaí Simples">
+                        </div>
+                    </div>
+                    <div class="product-card">
+                        <div class="product-details">
+                            <h4>Açaí Completo 500ml</h4>
+                            <p>Açaí com 3 adicionais grátis.</p>
+                            <div class="price">R$ 29,90</div>
+                        </div>
+                        <div class="product-image">
+                            <img src="https://via.placeholder.com/100" alt="Açaí Completo">
+                        </div>
+                    </div>
+                    <div class="product-card">
+                        <div class="product-details">
+                            <h4>Milkshake de Açaí</h4>
+                            <p>Delicioso milkshake de açaí com frutas.</p>
+                            <div class="price">R$ 18,50</div>
+                        </div>
+                        <div class="product-image">
+                            <img src="https://via.placeholder.com/100" alt="Milkshake de Açaí">
+                        </div>
+                    </div>
+                    <div class="product-card">
+                        <div class="product-details">
+                            <h4>Açaí na Tigela Grande</h4>
+                            <p>Açaí puro em tigela de 700ml com 4 toppings.</p>
+                            <div class="price">
+                                R$ 45,00
+                                <span class="old-price">R$ 50,00</span>
+                                <span class="discount">-10%</span>
+                            </div>
+                        </div>
+                        <div class="product-image">
+                            <img src="https://via.placeholder.com/100" alt="Açaí Tigela">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="category-section">
+                <h3>Combos Promocionais</h3>
+                <div class="product-grid">
+                    <div class="product-card">
+                        <div class="product-details">
+                            <h4>Combo Família</h4>
+                            <p>2 Açaís de 500ml + 1 Refri.</p>
+                            <div class="price">R$ 55,00</div>
+                        </div>
+                        <div class="product-image">
+                            <img src="https://via.placeholder.com/100" alt="Combo Família">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+
+        <div class="floating-cart-button" onclick="alert('Carrinho Clicado!')">
+            <i class="fas fa-shopping-cart"></i>
+        </div>
+    </div>
+
+    <script>
+        // Não há JavaScript complexo necessário para este design visual.
+        // O botão do carrinho tem um alerta simples para demonstrar interatividade.
+        // Se você precisar de lógica de carrinho real, precisaremos de mais JavaScript.
+    </script>
+
+</body>
+</html>
+```http://googleusercontent.com/image_generation_content/2
